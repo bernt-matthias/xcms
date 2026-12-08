@@ -82,10 +82,33 @@ checked directly:
   the output's ``extra_files_path`` into the data directory (``move_merge``, so a
   repeated installation merges into the existing directory)
 
-To also run the consumer tool against an installed library use a served instance
-(``planemo serve data_managers/data_manager_ms2query_library --extra_tools
-tools/ms2query``) and run the data manager from *Local data*, or point the tool
-tests at the data manager's table configuration with ``--tool_data_table``.
+Round trip in a single ``planemo test`` run
+------------------------------------------
+
+A data manager test that downloads a real bundle and a tool test that consumes
+that installation can run against the same Galaxy in one invocation, because
+planemo preserves the order of the runnables given on the command line and
+Galaxy reloads the data table after a data manager job::
+
+    planemo test --galaxy_root /path/to/galaxy \
+        --tool_data_table data_managers/data_manager_ms2query_library/tool_data_table_conf.xml.test \
+        data_managers/data_manager_ms2query_library/data_manager/ms2query_library_manager.xml \
+        tools/ms2query/ms2query.xml
+
+For that, adapt two tests locally:
+
+- in the data manager tests, drop ``<param name="run_test" value="true"/>`` for the
+  negative bundle (downloads ~0.9 GB) and assert the values of the negative
+  library;
+- in ``tools/ms2query/ms2query.xml`` add a test that selects
+  ``10.5281_zenodo.7944658`` and uses a few negative-mode query spectra.
+
+Start from a clean ``test-data/ms2query_libraries.loc`` (the table disallows
+duplicate entries, so a stale row fails the run) and, for container-based
+instances, keep the regular dependency resolution instead of
+``--no_dependency_resolution``. The run takes about five minutes and depends on
+Zenodo, which is why this is not part of the committed per-test suite: the
+committed tests stay offline and use the synthetic fixture.
 
 The table is declared with ``allow_duplicate_entries="False"``, so a library can be
 registered only once: installing it again makes Galaxy refuse the duplicate row and
