@@ -44,9 +44,25 @@ Data table columns
 Tests
 -----
 
-The tests exercise both bundles in a ``--run-test`` mode that skips the actual
-download, so they run offline; they assert the attribute/value pairs of the
-emitted ``data_manager_json`` and run for both bundles::
+On branch ``ms2query-roundtrip`` the test downloads the real negative mode bundle
+(~0.9 GB, needs internet access) and registers it in the data table; the matching
+test in ``tools/ms2query`` consumes that installation in the same Galaxy. Run
+both together so that the data manager test runs first (planemo keeps the order
+of the arguments) and both use the same ``ms2query_libraries`` table::
+
+    planemo test --biocontainers --tool_data_table \
+        data_managers/data_manager_ms2query_library/tool_data_table_conf.xml.test \
+        data_managers/data_manager_ms2query_library/data_manager/ms2query_library_manager.xml \
+        tools/ms2query/ms2query.xml
+
+Requirements: network access to Zenodo, about 2 GB free disk space, containers
+(or conda) for the ``ms2query``/``ms2deepscore``/``python`` requirements, and a
+clean ``test-data/ms2query_libraries.loc`` plus a fresh Galaxy root (the table
+disallows duplicate entries, so a library installed by an earlier run makes the
+data manager test fail).
+
+The offline variant of the tests (both bundles in ``--run-test`` mode with a
+synthetic 30 spectra library) lives on the ``ms2query`` branch::
 
     planemo test data_manager/ms2query_library_manager.xml
 

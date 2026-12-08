@@ -61,6 +61,11 @@ at least 4-8 GB of RAM.
 Tests
 -----
 
+On branch ``ms2query-roundtrip`` the test uses the GNPS negative mode library
+installed by the ``data_manager_ms2query_library`` test in the same planemo run,
+so the two have to be tested together (see the data manager README). The tests on
+branch ``ms2query`` stay offline and use the synthetic fixture described below.
+
 Note that Galaxy stages datasets as ``<name>.dat``, while MS2Query picks the
 spectrum reader from the file extension; the wrapper therefore symlinks the input
 to ``query.<galaxy datatype extension>`` before calling MS2Query.

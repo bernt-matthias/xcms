@@ -59,9 +59,12 @@
         <data name="output" format="csv" label="${tool.name} on ${on_string}: identifications"/>
     </outputs>
     <tests>
+        <!-- round trip test: uses the library that the data manager test
+             installed in the same planemo run (see
+             data_managers/data_manager_ms2query_library) -->
         <test expect_num_outputs="1">
-            <param name="spectra" value="query.mgf" ftype="mgf"/>
-            <param name="library" value="10.5281_zenodo.7947603"/>
+            <param name="spectra" value="neg_20.mgf" ftype="mgf"/>
+            <param name="library" value="10.5281_zenodo.7944658"/>
             <section name="advanced">
                 <param name="additional_metadata" value="retention_time feature_id"/>
             </section>
@@ -71,23 +74,7 @@
                     <has_text text="precursor_mz_difference"/>
                     <has_text text="inchikey"/>
                     <has_text text="retention_time"/>
-                    <has_text text="feature_id"/>
-                    <has_n_lines n="4"/>
-                </assert_contents>
-            </output>
-        </test>
-        <test expect_num_outputs="1">
-            <param name="spectra" value="query.mgf" ftype="mgf"/>
-            <param name="library" value="10.5281_zenodo.7947603"/>
-            <section name="advanced">
-                <param name="nr_analogs" value="3"/>
-                <param name="score_columns" value="s2v_score,ms2ds_score"/>
-            </section>
-            <output name="output">
-                <assert_contents>
-                    <has_text text="s2v_score"/>
-                    <has_text text="ms2ds_score"/>
-                    <has_n_lines n="10"/>
+                    <has_n_lines n="21"/>
                 </assert_contents>
             </output>
         </test>
