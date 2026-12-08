@@ -87,6 +87,14 @@ To also run the consumer tool against an installed library use a served instance
 tools/ms2query``) and run the data manager from *Local data*, or point the tool
 tests at the data manager's table configuration with ``--tool_data_table``.
 
-Every installation appends a row for the same ``value``. To let a re-installation
-replace the previous row, the data manager JSON can return
-``{"add": [...], "remove": [...]}`` instead of a plain list of rows.
+The table is declared with ``allow_duplicate_entries="False"``, so a library can be
+registered only once: installing it again makes Galaxy refuse the duplicate row and
+the data manager job ends in an ``exec_after_process`` error. To re-install, delete
+the row from ``tool-data/ms2query_libraries.loc`` and the
+``ms2query_libraries/<value>`` directory first (file-level MD5 reuse still helps when
+a partially failed installation is repeated). Because of this, the test loc file
+must be committed empty: a stale row from an earlier test run would make the next
+run fail.
+
+A newer version of a library has a different DOI, hence a different ``value``, and
+can be installed next to the old one.
