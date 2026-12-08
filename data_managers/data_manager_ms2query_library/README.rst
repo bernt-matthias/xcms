@@ -66,9 +66,27 @@ Without Galaxy (validates the data contract, needs the download)::
     # write the loc row with that absolute path, and run the ms2query tool with
     # --library/--ionmode/--library-version taken from the loc row
 
-With Galaxy (validates the framework seam), serve the data manager and the
-consumer tool in one instance and run the data manager from *Local data*::
+With Galaxy (validates the framework seam) run the data manager tests against a
+real Galaxy and keep the temporary instance so the result can be inspected::
 
-    planemo serve data_managers/data_manager_ms2query_library \
-        --extra_tools tools/ms2query --galaxy_root /path/to/galaxy \
-        --biocontainers
+    planemo test --galaxy_root /path/to/galaxy --no_dependency_resolution \
+        --no_cleanup data_manager/ms2query_library_manager.xml
+
+The tests pass without downloading (``--run-test``); afterwards the seam can be
+checked directly:
+
+- ``test-data/ms2query_libraries.loc`` has one row per bundle and run, with the
+  translated absolute path, e.g.
+  ``<galaxy_root>/tool-data/ms2query_libraries/10.5281_zenodo.7947603``
+- that directory exists and contains the eight library files, i.e. Galaxy moved
+  the output's ``extra_files_path`` into the data directory (``move_merge``, so a
+  repeated installation merges into the existing directory)
+
+To also run the consumer tool against an installed library use a served instance
+(``planemo serve data_managers/data_manager_ms2query_library --extra_tools
+tools/ms2query``) and run the data manager from *Local data*, or point the tool
+tests at the data manager's table configuration with ``--tool_data_table``.
+
+Every installation appends a row for the same ``value``. To let a re-installation
+replace the previous row, the data manager JSON can return
+``{"add": [...], "remove": [...]}`` instead of a plain list of rows.
